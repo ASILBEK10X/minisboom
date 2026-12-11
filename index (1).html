@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>MINIS BOOM Tahmin</title>
+<meta name="claude:search" content="MINIS BOOM random predictor in Uzbek. Shows a 5x5 grid and picks random tiles at the press of a button, with a scanning animation and history of recent picks. Dark black and neon green style. Entertainment only, picks are random.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#050805;--card:#0e150e;--line:#1d3a1d;--g:#39ff14;--t:#e8ffe8;--m:#7fa77f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:440px;margin:0 auto;padding:14px}
+h1{margin:4px 0 4px;text-align:center;font-size:26px;letter-spacing:3px;color:var(--g);text-shadow:0 0 14px var(--g)}
+.sub{text-align:center;color:var(--m);font-size:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.tile{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:26px;transition:.15s}
+.tile.scan{background:#0b2a0b;border-color:#2a6a2a}
+.tile.pick{background:#0b3a0b;border-color:var(--g);box-shadow:0 0 14px var(--g);animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row label{flex:1;color:var(--m);font-size:13px}
+select{background:#000;color:var(--g);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px;width:110px}
+button.b{width:100%;padding:14px;border:0;border-radius:12px;font-weight:700;font-size:17px;background:var(--g);color:#000;cursor:pointer}
+button.b:disabled{opacity:.4}
+.msg{text-align:center;min-height:22px;margin:6px 0;font-weight:600;color:var(--g)}
+.hist{font-size:13px;color:var(--m);line-height:1.7}
+.hist b{color:var(--t)}
+.foot{text-align:center;color:var(--m);font-size:11px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>MINIS BOOM</h1>
+<div class="sub">Random tahmin 5x5</div>
+<div class="msg" id="msg">Tahmin qilish tugmasini bosing</div>
+<div class="grid" id="grid"></div>
+<div class="panel">
+<div class="row"><label>Nechta katak tahmin qilinsin</label>
+<select id="cnt"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>7</option></select></div>
+<button class="b" id="go">🎲 TAHMIN QILISH</button>
+</div>
+<div class="panel"><div class="hist" id="hist">Tarix hozircha bo'sh</div></div>
+<div class="foot">Faqat o'yin-kulgi uchun. Tahmin to'liq tasodifiy, natijaga kafolat bermaydi. Haqiqiy pul yo'q.</div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},grid=$("grid"),tiles=[],hist=[],busy=false;
+for(var i=0;i<25;i++){var t=document.createElement("div");t.className="tile";grid.appendChild(t);tiles.push(t)}
+function clear(){tiles.forEach(function(t){t.className="tile";t.textContent=""})}
+function rnd(n,k){var a=[];while(a.length<k){var r=Math.floor(Math.random()*n);if(a.indexOf(r)<0)a.push(r)}return a}
+$("go").onclick=function(){
+if(busy)return;busy=true;$("go").disabled=true;clear();$("msg").textContent="Tahlil qilinmoqda...";
+var k=+$("cnt").value,n=0;
+var iv=setInterval(function(){
+tiles.forEach(function(t){t.classList.remove("scan")});
+rnd(25,6).forEach(function(i){tiles[i].classList.add("scan")});
+if(++n>=14){clearInterval(iv);done(k)}},110)};
+function done(k){
+clear();var p=rnd(25,k).sort(function(a,b){return a-b});
+p.forEach(function(i,j){setTimeout(function(){tiles[i].classList.add("pick");tiles[i].textContent="⭐"},j*160)});
+setTimeout(function(){
+var lbl=p.map(function(i){return (Math.floor(i/5)+1)+"-qator, "+(i%5+1)+"-ustun"});
+$("msg").textContent="Tahmin tayyor: "+p.length+" ta katak";
+hist.unshift("<b>"+p.map(function(i){return i+1}).join(", ")+"</b> -katak ("+lbl.join(" | ")+")");
+hist=hist.slice(0,6);$("hist").innerHTML=hist.join("<br>");
+busy=false;$("go").disabled=false},p.length*160+200)}
+})();
+</script>
+</body>
+</html>
